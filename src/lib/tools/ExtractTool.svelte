@@ -132,7 +132,10 @@
       return { index: Number(el.dataset.index), x0, y0, x1: x0 + r.width, y1: y0 + r.height };
     });
     let client = { x: ev.clientX, y: ev.clientY };
-    let remove = ev.altKey;
+    let alt = ev.altKey;
+    // Modalità decisa dalle prime pagine toccate: se sono già tutte selezionate, il rettangolo le toglie.
+    let startsOnSelected: boolean | null = null;
+    let remove = alt;
     let moved = false;
     let frame = 0;
 
@@ -146,6 +149,8 @@
       const y1 = Math.max(startY, cy);
       hits.clear();
       for (const it of items) if (it.x0 < x1 && it.x1 > x0 && it.y0 < y1 && it.y1 > y0) hits.add(it.index);
+      if (startsOnSelected === null && hits.size > 0) startsOnSelected = [...hits].every((i) => selected.has(i));
+      remove = alt || startsOnSelected === true;
       marquee = { left: x0 - zoneX, top: y0 - zoneY, width: x1 - x0, height: y1 - y0, remove };
     };
     // Vicino ai bordi della finestra la pagina scorre da sola, per selezionare anche ciò che non si vede.
@@ -161,7 +166,7 @@
     };
     const move = (e: PointerEvent) => {
       client = { x: e.clientX, y: e.clientY };
-      remove = e.altKey;
+      alt = e.altKey;
       update();
     };
     const end = () => {
