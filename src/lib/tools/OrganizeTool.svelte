@@ -48,6 +48,11 @@
     return pages.some((p, i) => p !== sorted[i]);
   });
 
+  // Se ci sono pagine selezionate, il nuovo PDF contiene solo quelle (nell'ordine della griglia);
+  // altrimenti contiene tutte le pagine.
+  const output = $derived(selected.size > 0 ? pages.filter((p) => selected.has(p.key)) : pages);
+  const outputFiles = $derived(new Set(output.map((p) => p.fileId)).size);
+
   const blocker = $derived(pages.length === 0 ? t('org.empty') : '');
 
   function fileOf(p: OrgPage) {
@@ -247,10 +252,10 @@
     if (blocker) return;
     building = true;
     try {
-      const bytes = await build(toParts(pages));
-      const first = fileOf(pages[0]).pdf;
-      const word = usedFiles.length > 1 ? (i18n.lang === 'it' ? 'organizzato' : 'organized') : i18n.lang === 'it' ? 'riordinato' : 'reordered';
-      result = { bytes, filename: `${baseName(first.name)}_${word}.pdf`, pages: pages.length };
+      const bytes = await build(toParts(output));
+      const first = fileOf(output[0]).pdf;
+      const word = outputFiles > 1 ? (i18n.lang === 'it' ? 'organizzato' : 'organized') : i18n.lang === 'it' ? 'riordinato' : 'reordered';
+      result = { bytes, filename: `${baseName(first.name)}_${word}.pdf`, pages: output.length };
       showValidation = false;
     } catch (e) {
       notify('error', errorText(e));
@@ -449,8 +454,12 @@
           {#if showValidation && blocker}
             <p class="msg msg-error"><Icon name="alert" size={16} />{blocker}</p>
           {:else if pages.length > 0}
-            <p class="msg msg-ok"><Icon name="circleCheck" size={16} />{t('org.total', { pages: pagesLabel(pages.length) })}</p>
-            <p class="sub">{usedFiles.length === 1 ? t('org.fromOne') : t('org.fromMany', { n: usedFiles.length })} · {t('app.copyNote')}</p>
+            {#if selected.size > 0}
+              <p class="msg msg-ok"><Icon name="circleCheck" size={16} />{t('org.totalSelected', { pages: pagesLabel(output.length) })}</p>
+            {:else}
+              <p class="msg msg-ok"><Icon name="circleCheck" size={16} />{t('org.totalAll', { pages: pagesLabel(output.length) })}</p>
+            {/if}
+            <p class="sub">{outputFiles === 1 ? t('org.fromOne') : t('org.fromMany', { n: outputFiles })} · {selected.size > 0 ? t('org.subSelected') : t('org.subAll')}</p>
           {:else}
             <p class="msg msg-info">{t('org.empty')}</p>
           {/if}
