@@ -128,6 +128,25 @@ describe('unione PDF', () => {
     expect(pageTexts(out)).toEqual(['B 1', 'B 2', 'A 3', 'A 1', 'C 1']);
   });
 
+  it('mischia le pagine di più documenti, anche a blocchi alterni', () => {
+    const a = makePdf(3, 'A', { note: true });
+    const b = makePdf(3, 'B');
+    const one = (index: number) => [{ index, rotate: 0 }];
+    const out = buildPdf([
+      { bytes: a, pages: one(0) },
+      { bytes: b, pages: [{ index: 2, rotate: 90 }] },
+      { bytes: a, pages: [{ index: 2, rotate: 0 }, { index: 0, rotate: 0 }] },
+      { bytes: b, pages: one(0) },
+      { bytes: a, pages: one(1) },
+    ]);
+    expect(pageTexts(out)).toEqual(['A 1', 'B 3', 'A 3', 'A 1', 'B 1', 'A 2']);
+    const doc = openPdf(out);
+    expect(doc.findPage(1).get('Rotate').asNumber()).toBe(90);
+    // La nota della pagina A 1 resta sia sulla prima pagina sia sulla sua copia.
+    expect(doc.loadPage(0).getAnnotations().map((x) => x.getContents())).toEqual(['nota A']);
+    expect(doc.loadPage(3).getAnnotations().map((x) => x.getContents())).toEqual(['nota A']);
+  });
+
   it('ignora i documenti senza pagine scelte', () => {
     const out = buildPdf([
       { bytes: makePdf(2, 'A'), pages: [] },

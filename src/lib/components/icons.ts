@@ -56,6 +56,9 @@ export const icons = {
   square: ['M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z'],
   zoomIn: [circle(10, 10, 7), 'M7 10l6 0', 'M10 7l0 6', 'M21 21l-6 -6'],
   arrowRight: ['M5 12h14', 'M13 18l6 -6', 'M13 6l6 6'],
+  undo: ['M9 14l-4 -4l4 -4', 'M5 10h11a4 4 0 1 1 0 8h-1'],
+  arrowsSort: ['M3 9l4 -4l4 4m-4 -4v14', 'M21 15l-4 4l-4 -4m4 4v-14'],
+  arrowsShuffle: ['M18 4l3 3l-3 3', 'M18 20l3 -3l-3 -3', 'M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5', 'M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3'],
   install: ['M12 3v11', 'M8 10l4 4l4 -4', 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'],
 } satisfies Record<string, string[]>;
 

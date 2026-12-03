@@ -7,6 +7,7 @@
 
   const tools: { route?: Route; mode?: 'text' | 'images'; icon: IconName; title: MessageKey; desc: MessageKey; tone: string }[] = [
     { route: 'extract', icon: 'scissors', title: 'tool.extract.title', desc: 'tool.extract.desc', tone: 'coral' },
+    { route: 'organize', icon: 'arrowsSort', title: 'tool.organize.title', desc: 'tool.organize.desc', tone: 'sky' },
     { route: 'merge', icon: 'files', title: 'tool.merge.title', desc: 'tool.merge.desc', tone: 'violet' },
     { route: 'edit', mode: 'text', icon: 'pencil', title: 'tool.edit.title', desc: 'tool.edit.desc', tone: 'sun' },
     { route: 'edit', mode: 'images', icon: 'photo', title: 'tool.images.title', desc: 'tool.images.desc', tone: 'mint' },
@@ -97,7 +98,7 @@
   }
   .tools {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 14px;
   }
   .tool {
@@ -135,6 +136,10 @@
   .sun .ico {
     background: color-mix(in srgb, var(--sun) 22%, transparent);
     color: #b07a10;
+  }
+  .sky .ico {
+    background: color-mix(in srgb, #2f7fd0 14%, transparent);
+    color: #2f7fd0;
   }
   .mint .ico {
     background: var(--mint-soft);

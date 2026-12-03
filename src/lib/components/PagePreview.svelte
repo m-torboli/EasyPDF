@@ -1,30 +1,29 @@
-<script lang="ts">
+<script lang="ts" generics="K">
   // Anteprima grande di una pagina, per leggerne il contenuto prima di selezionarla.
-  import type { SvelteSet } from 'svelte/reactivity';
+  // K identifica una pagina nella griglia: un numero in Estrai, una chiave file+pagina in Organizza.
   import { t } from '../i18n.svelte';
   import { thumbnail } from '../pdf/client';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
 
   let {
-    fileId,
     order,
     current,
-    rotations,
-    selected,
+    page,
+    isSelected,
     ontoggle,
     onnavigate,
     onclose,
   }: {
-    fileId: string;
-    /** Pagine nell'ordine mostrato (indici da 0). */
-    order: number[];
+    /** Pagine nell'ordine mostrato. */
+    order: K[];
     /** Pagina aperta, oppure null se l'anteprima è chiusa. */
-    current: number | null;
-    rotations: number[];
-    selected: SvelteSet<number>;
-    ontoggle: (index: number) => void;
-    onnavigate: (index: number) => void;
+    current: K | null;
+    /** Dove si trova la pagina e come mostrarla. */
+    page: (key: K) => { fileId: string; index: number; rotation: number; title: string };
+    isSelected: (key: K) => boolean;
+    ontoggle: (key: K) => void;
+    onnavigate: (key: K) => void;
     onclose: () => void;
   } = $props();
 
@@ -34,20 +33,24 @@
   let stageH = $state(0);
   let seq = 0;
 
+  const info = $derived(current === null ? null : page(current));
   const pos = $derived(current === null ? -1 : order.indexOf(current));
-  const rotation = $derived(current === null ? 0 : rotations[current]);
-  const isSel = $derived(current !== null && selected.has(current));
+  const rotation = $derived(info ? info.rotation : 0);
+  const fileId = $derived(info?.fileId);
+  const pageIndex = $derived(info?.index);
+  const isSel = $derived(current !== null && isSelected(current));
 
   // La pagina viene generata in alta risoluzione solo quando la si apre.
   $effect(() => {
-    const index = current;
+    const id = fileId;
+    const index = pageIndex;
     const w = Math.max(stageW, stageH);
-    if (index === null || w === 0) return;
+    if (id === undefined || index === undefined || w === 0) return;
     const width = Math.min(1800, Math.max(600, Math.round((w * Math.min(2, window.devicePixelRatio || 1)) / 100) * 100));
     const mine = ++seq;
     url = null;
     natural = null;
-    thumbnail(fileId, index, width).then((u) => {
+    thumbnail(id, index, width).then((u) => {
       if (mine === seq) url = u;
     });
   });
@@ -88,7 +91,7 @@
 <Dialog open={current !== null} {onclose} labelledby="preview-title" wide>
   {#if current !== null}
     <div class="head">
-      <h2 id="preview-title">{t('preview.title', { n: current + 1 })}</h2>
+      <h2 id="preview-title">{info?.title}</h2>
       <span class="pos">{t('preview.position', { i: pos + 1, total: order.length })}</span>
       <button class="icon-btn" onclick={onclose} aria-label={t('preview.close')}><Icon name="x" size={20} /></button>
     </div>
@@ -97,7 +100,7 @@
       {#if url}
         <img
           src={url}
-          alt={t('preview.title', { n: current + 1 })}
+          alt={info?.title}
           draggable="false"
           onload={(e) => {
             const img = e.currentTarget as HTMLImageElement;

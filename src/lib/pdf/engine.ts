@@ -190,19 +190,32 @@ export function buildPdf(parts: BuildPart[]): Uint8Array {
   first.pages.forEach((p, i) => addRotation(dst.findPage(i), p.rotate));
 
   const registeredFields = new Set<number>();
-  for (const part of rest) {
-    const src = openPdf(part.bytes, part.password);
-    stripAnnotationPageRefs(src);
-    // Una mappa per documento: font e immagini condivisi tra pagine sono copiati una volta sola.
-    const map = dst.newGraftMap();
-    for (const pick of part.pages) {
-      map.graftPage(-1, src, pick.index);
-      const dstPageObj = dst.findPage(dst.countPages() - 1);
-      copyAnnotations(dst, src, map, src.findPage(pick.index), dstPageObj, registeredFields);
-      addRotation(dstPageObj, pick.rotate);
+  // Le pagine di uno stesso documento possono arrivare in più blocchi (pagine mischiate):
+  // ogni documento è aperto una volta sola e ha una sola mappa, così font e immagini
+  // condivisi tra pagine sono copiati una volta sola.
+  const sources = new Map<Uint8Array, { src: mupdf.PDFDocument; map: mupdf.PDFGraftMap }>();
+  try {
+    for (const part of rest) {
+      let source = sources.get(part.bytes);
+      if (!source) {
+        const src = openPdf(part.bytes, part.password);
+        stripAnnotationPageRefs(src);
+        source = { src, map: dst.newGraftMap() };
+        sources.set(part.bytes, source);
+      }
+      const { src, map } = source;
+      for (const pick of part.pages) {
+        map.graftPage(-1, src, pick.index);
+        const dstPageObj = dst.findPage(dst.countPages() - 1);
+        copyAnnotations(dst, src, map, src.findPage(pick.index), dstPageObj, registeredFields);
+        addRotation(dstPageObj, pick.rotate);
+      }
     }
-    map.destroy();
-    src.destroy();
+  } finally {
+    for (const { src, map } of sources.values()) {
+      map.destroy();
+      src.destroy();
+    }
   }
 
   // Il nuovo file è salvato senza password: è una copia creata da chi l'ha sbloccata.

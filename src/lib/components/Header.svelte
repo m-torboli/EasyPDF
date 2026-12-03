@@ -5,8 +5,9 @@
   import Icon from './Icon.svelte';
   import type { IconName } from './icons';
 
-  const tabs: { route: Route; icon: IconName; key: 'tool.extract.title' | 'tool.merge.title' | 'tool.edit.tab' }[] = [
+  const tabs: { route: Route; icon: IconName; key: 'tool.extract.title' | 'tool.organize.tab' | 'tool.merge.title' | 'tool.edit.tab' }[] = [
     { route: 'extract', icon: 'scissors', key: 'tool.extract.title' },
+    { route: 'organize', icon: 'arrowsSort', key: 'tool.organize.tab' },
     { route: 'merge', icon: 'files', key: 'tool.merge.title' },
     { route: 'edit', icon: 'pencil', key: 'tool.edit.tab' },
   ];

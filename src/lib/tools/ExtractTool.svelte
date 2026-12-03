@@ -361,11 +361,10 @@
   </section>
 
   <PagePreview
-    fileId={pdf.id}
     {order}
     current={previewIndex}
-    {rotations}
-    {selected}
+    page={(i) => ({ fileId: pdf!.id, index: i, rotation: rotations[i], title: t('preview.title', { n: i + 1 }) })}
+    isSelected={(i) => selected.has(i)}
     ontoggle={togglePage}
     onnavigate={(i) => (previewIndex = i)}
     onclose={closePreview}
